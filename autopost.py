@@ -545,6 +545,8 @@ def audio_search(token, uid, query=None, audio_type="music", limit=8):
     if query:
         params["search_query"] = query
     js = ig_call("GET", "ig_audio", token, **params)
+    if os.environ.get("DEBUG_AUDIO") or not js.get("data"):
+        log("    сырой ответ: " + json.dumps(js, ensure_ascii=False)[:600])
     items = js.get("data", [])[:limit]
     for a in items:
         log(f"    {a.get('audio_id')} | {a.get('title') or a.get('display_title', '')} — "
@@ -565,12 +567,14 @@ def audio_probe():
             uid, uname = ig_user(token, acc)
             log(f"Музыка для рилс ({acc}): в тренде")
             audio_search(token, uid)
+            log(f"Оригинальные звуки ({acc}): в тренде")
+            audio_search(token, uid, audio_type="original_sound")
             for q in queries:
                 log(f"Музыка ({acc}): поиск «{q}»")
                 audio_search(token, uid, q)
         except Exception as e:
             log(f"Музыка ({acc}): API недоступен — {e}")
-        break   # каталог одинаковый, достаточно одного аккаунта
+
 
 
 if __name__ == "__main__":
