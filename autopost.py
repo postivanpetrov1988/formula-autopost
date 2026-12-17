@@ -173,8 +173,17 @@ def ig_publish(post):
     elif kind == "image":
         js = ig_call("POST", f"{uid}/media", token, image_url=url_of(post["media"][0]), caption=caption, **ai)
     elif kind == "reel":
+        extra = {}
+        # Музыка из каталога Instagram (Instagram Audio API): "audio_id" в посте расписания.
+        # audio_volume / video_volume — 1..100 (громкость трека и звука самого видео).
+        if post.get("audio_id"):
+            extra["audio_configuration"] = json.dumps({
+                "audio_id": str(post["audio_id"]),
+                "audio_volume": int(post.get("audio_volume", 100)),
+                "video_volume": int(post.get("video_volume", 30)),
+            })
         js = ig_call("POST", f"{uid}/media", token, media_type="REELS",
-                     video_url=url_of(post["media"][0]), caption=caption, share_to_feed="true", **ai)
+                     video_url=url_of(post["media"][0]), caption=caption, share_to_feed="true", **ai, **extra)
     else:
         raise IGError(f"неизвестный тип {kind}")
     container = js["id"]
@@ -545,13 +554,14 @@ def audio_search(token, uid, query=None, audio_type="music", limit=8):
     if query:
         params["search_query"] = query
     js = ig_call("GET", "ig_audio", token, **params)
-    if os.environ.get("DEBUG_AUDIO") or not js.get("data"):
+    items = (js.get("audio") or js.get("data") or [])[:limit]
+    if os.environ.get("DEBUG_AUDIO"):
         log("    сырой ответ: " + json.dumps(js, ensure_ascii=False)[:600])
-    items = js.get("data", [])[:limit]
     for a in items:
-        log(f"    {a.get('audio_id')} | {a.get('title') or a.get('display_title', '')} — "
-            f"{a.get('display_artist') or a.get('artist', '')} | {a.get('duration_in_ms', '')} мс | "
-            f"реклама: {a.get('is_ads_eligible')}")
+        sec = int(a.get("duration_in_ms") or 0) // 1000
+        log(f"    {a.get('audio_id')} | {a.get('title', '')} — "
+            f"{a.get('display_artist') or a.get('ig_username', '')} | {sec} с | "
+            f"{a.get('on_platform_audio_preview_link', '')}")
     if not items:
         log("    (пусто)")
     return items
@@ -567,13 +577,13 @@ def audio_probe():
             uid, uname = ig_user(token, acc)
             log(f"Музыка для рилс ({acc}): в тренде")
             audio_search(token, uid)
-            log(f"Оригинальные звуки ({acc}): в тренде")
-            audio_search(token, uid, audio_type="original_sound")
+
             for q in queries:
                 log(f"Музыка ({acc}): поиск «{q}»")
                 audio_search(token, uid, q)
         except Exception as e:
             log(f"Музыка ({acc}): API недоступен — {e}")
+        break   # каталог одинаковый для обоих аккаунтов
 
 
 
