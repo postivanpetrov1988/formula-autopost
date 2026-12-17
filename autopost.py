@@ -357,6 +357,8 @@ def process_comments(dry=False):
                     rec["reply"] = f"ошибка: {e}"
                     log(f"  ответ под комментарием не отправлен: {e}")
                     ok = False
+                if rec.get("dm") != "ok" and str(rec.get("reply", "")).startswith("ошибка"):
+                    continue   # ничего не получилось — попробуем снова при следующем запуске
                 replied[cid] = rec
                 save(REPLIED, replied)
     return ok
