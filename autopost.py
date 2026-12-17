@@ -37,12 +37,20 @@ RAW = f"https://raw.githubusercontent.com/{REPO}/{BRANCH}/"
 IG_BASE = os.environ.get("IG_API_BASE", "https://graph.instagram.com")
 TG_BASE = "https://api.telegram.org"
 
+def env(name):
+    # убираем случайные пробелы, переносы строк и кавычки, попавшие при копировании
+    v = os.environ.get(name, "").strip().strip('"\'«»').strip()
+    return "".join(v.split()) if name != "TG_CHAT_ID" else v
+
+
 IG_TOKENS = {
-    "tvoya": os.environ.get("IG_TOKEN_TVOYA", ""),
-    "aziza": os.environ.get("IG_TOKEN_AZIZA", ""),
+    "tvoya": env("IG_TOKEN_TVOYA"),
+    "aziza": env("IG_TOKEN_AZIZA"),
 }
-TG_TOKEN = os.environ.get("TG_BOT_TOKEN", "")
-TG_CHAT = os.environ.get("TG_CHAT_ID", "")
+TG_TOKEN = env("TG_BOT_TOKEN")
+if TG_TOKEN.lower().startswith("bot") and ":" in TG_TOKEN:
+    TG_TOKEN = TG_TOKEN[3:]
+TG_CHAT = env("TG_CHAT_ID")
 
 # Не публиковать посты, которые опоздали больше чем на 6 часов (например, если
 # GitHub долго не запускал задачу) — лучше пропустить, чем выйти ночью.
@@ -216,6 +224,8 @@ def check():
             log(f"Instagram {acc}: ОШИБКА — {e}")
     if TG_TOKEN:
         try:
+            shape = "похож на ключ" if (":" in TG_TOKEN and TG_TOKEN.split(":")[0].isdigit()) else "НЕ похож на ключ бота (должно быть число:буквы)"
+            log(f"Telegram ключ: длина {len(TG_TOKEN)}, {shape}")
             me = tg("getMe")
             log(f"Telegram бот: OK — @{me.get('username')}")
             if TG_CHAT:
