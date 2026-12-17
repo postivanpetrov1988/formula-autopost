@@ -231,6 +231,13 @@ def check():
             if TG_CHAT:
                 chat = tg("getChat", chat_id=TG_CHAT)
                 log(f"Telegram канал: OK — {chat.get('title')}")
+                mem = tg("getChatMember", chat_id=TG_CHAT, user_id=me["id"])
+                can = mem.get("status") == "administrator" and mem.get("can_post_messages", False)
+                if can:
+                    log("Telegram: бот — администратор канала, публиковать может")
+                else:
+                    ok = False
+                    log(f"Telegram: бот НЕ может публиковать (статус {mem.get('status')}) — сделайте его администратором с правом «Публикация сообщений»")
         except Exception as e:
             ok = False
             log(f"Telegram: ОШИБКА — {e}")
