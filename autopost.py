@@ -536,11 +536,50 @@ def probe():
     return ok
 
 
+AUDIO_QUERIES = os.path.join(ROOT, "audio_queries.json")
+
+
+def audio_search(token, uid, query=None, audio_type="music", limit=8):
+    """Музыка из каталога Instagram, разрешённая для сторонних приложений (Instagram Audio API)."""
+    params = {"audio_type": audio_type, "user_id": uid}
+    if query:
+        params["search_query"] = query
+    js = ig_call("GET", "ig_audio", token, **params)
+    items = js.get("data", [])[:limit]
+    for a in items:
+        log(f"    {a.get('audio_id')} | {a.get('title') or a.get('display_title', '')} — "
+            f"{a.get('display_artist') or a.get('artist', '')} | {a.get('duration_in_ms', '')} мс | "
+            f"реклама: {a.get('is_ads_eligible')}")
+    if not items:
+        log("    (пусто)")
+    return items
+
+
+def audio_probe():
+    """Только чтение: проверяем, отдаёт ли API музыку для рилс, и ищем треки по audio_queries.json."""
+    queries = load(AUDIO_QUERIES, [])
+    for acc, token in IG_TOKENS.items():
+        if not token or token.startswith("IG"):
+            continue
+        try:
+            uid, uname = ig_user(token, acc)
+            log(f"Музыка для рилс ({acc}): в тренде")
+            audio_search(token, uid)
+            for q in queries:
+                log(f"Музыка ({acc}): поиск «{q}»")
+                audio_search(token, uid, q)
+        except Exception as e:
+            log(f"Музыка ({acc}): API недоступен — {e}")
+        break   # каталог одинаковый, достаточно одного аккаунта
+
+
 if __name__ == "__main__":
     if "--comments-dry" in sys.argv:
         sys.exit(0 if process_comments(dry=True) else 1)
     if "--probe" in sys.argv:
-        sys.exit(0 if probe() else 1)
+        res = probe()
+        audio_probe()
+        sys.exit(0 if res else 1)
     if "--check" in sys.argv:
         sys.exit(0 if check() else 1)
     sys.exit(0 if run(dry="--dry-run" in sys.argv) else 1)
