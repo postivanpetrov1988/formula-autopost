@@ -484,6 +484,8 @@ def check():
 
 
 def run(dry=False):
+    if not dry:
+        notify_register()
     sched = load(SCHEDULE, [])
     posted = load(POSTED, {})
     now = datetime.now(timezone.utc)
@@ -511,6 +513,8 @@ def run(dry=False):
             res["at"] = datetime.now(timezone.utc).isoformat()
             posted[p["id"]] = res
             log(f"  готово: {res}")
+            if p["platform"] == "instagram" and p.get("type") in ("carousel", "image"):
+                notify_music(p, res)
         except Exception as e:
             failures += 1
             log(f"  ОШИБКА: {e}")
@@ -543,6 +547,100 @@ def probe():
             ok = False
             log(f"Instagram {acc}: публикация НЕ разрешена — {e}")
     return ok
+
+
+# ---------------- Напоминания Юлии в личку от бота ----------------
+# Юлия пишет боту /start → бот запоминает её чат и после публикации карусели
+# присылает ссылку на пост и трек, который нужно добавить вручную.
+# Репозиторий публичный, поэтому номер чата хранится зашифрованным ключом бота
+# (в replied.json под ключом "_notify") и не попадает в логи.
+import hashlib
+
+
+def _keystream(nonce, n):
+    key = hashlib.sha256(b"notify:" + TG_TOKEN.encode()).digest()
+    out, i = b"", 0
+    while len(out) < n:
+        out += hashlib.sha256(key + nonce + i.to_bytes(4, "big")).digest()
+        i += 1
+    return out[:n]
+
+
+def _enc(text):
+    nonce = os.urandom(12)
+    data = text.encode()
+    return (nonce + bytes(a ^ b for a, b in zip(data, _keystream(nonce, len(data))))).hex()
+
+
+def _dec(blob):
+    raw = bytes.fromhex(blob)
+    nonce, data = raw[:12], raw[12:]
+    return bytes(a ^ b for a, b in zip(data, _keystream(nonce, len(data)))).decode()
+
+
+def notify_chat():
+    if not TG_TOKEN:
+        return None
+    blob = load(REPLIED, {}).get("_notify")
+    if not blob:
+        return None
+    try:
+        cid = _dec(blob)
+    except Exception:
+        return None
+    print(f"::add-mask::{cid}")
+    return cid
+
+
+def notify_register():
+    """Ищем /start в личке бота. Первый написавший становится получателем напоминаний."""
+    if not TG_TOKEN:
+        return
+    try:
+        ups = tg("getUpdates", allowed_updates=["message"], timeout=0)
+    except Exception as e:
+        log(f"Напоминания: getUpdates не удался — {e}")
+        return
+    if not ups:
+        return
+    replied = load(REPLIED, {})
+    have = notify_chat()
+    for u in ups:
+        m = u.get("message") or {}
+        chat = m.get("chat") or {}
+        if chat.get("type") != "private" or not str(m.get("text", "")).startswith("/start"):
+            continue
+        cid = str(chat["id"])
+        print(f"::add-mask::{cid}")
+        if have and have != cid:
+            log("Напоминания: /start от другого человека — пропускаю")
+            continue
+        if not have:
+            replied["_notify"] = _enc(cid)
+            save(REPLIED, replied)
+            have = cid
+            tg("sendMessage", chat_id=cid, text="Готово! После публикации каждой карусели или фото "
+               "я пришлю сюда ссылку на пост и трек, который нужно добавить: ⋯ → Изменить → музыка.")
+            log("Напоминания: получатель сохранён (номер чата скрыт)")
+    try:
+        tg("getUpdates", offset=ups[-1]["update_id"] + 1, timeout=0)
+    except Exception:
+        pass
+
+
+def notify_music(post, res):
+    cid = notify_chat()
+    if not cid:
+        return
+    who = "Азиза" if post.get("account") == "aziza" else "Юлия"
+    track = post.get("music") or "любой подходящий трек"
+    text = (f"Опубликовано ({who}): {res.get('link', '')}\n\n"
+            f"Добавьте музыку: откройте пост → ⋯ → Изменить → музыка.\nТрек: {track}")
+    try:
+        tg("sendMessage", chat_id=cid, text=text, disable_web_page_preview=True)
+        log("  напоминание о музыке отправлено")
+    except Exception as e:
+        log(f"  напоминание не отправлено — {e}")
 
 
 AUDIO_QUERIES = os.path.join(ROOT, "audio_queries.json")
@@ -595,5 +693,7 @@ if __name__ == "__main__":
         audio_probe()
         sys.exit(0 if res else 1)
     if "--check" in sys.argv:
+        notify_register()
+        log("Напоминания о музыке: " + ("получатель есть" if notify_chat() else "получателя пока нет (нужно написать боту /start)"))
         sys.exit(0 if check() else 1)
     sys.exit(0 if run(dry="--dry-run" in sys.argv) else 1)
