@@ -1,7 +1,7 @@
 [
   {
-    "id": "2026-12-18-1200-ig-tvoya-baza-klassik",
-    "when": "2026-12-18T12:00:00+03:00",
+    "id": "2026-12-18-1500-ig-tvoya-baza-klassik",
+    "when": "2026-12-18T15:00:00+03:00",
     "platform": "instagram",
     "account": "tvoya",
     "type": "carousel",
@@ -217,5 +217,37 @@
       "media/w51/18-5.jpg"
     ],
     "caption": "texts/w51/18-tg.txt"
+  },
+  {
+    "id": "2026-12-18-0036-ig-aziza-gift-ng",
+    "platform": "instagram",
+    "account": "aziza",
+    "type": "carousel",
+    "when": "2026-12-18T00:36:00+03:00",
+    "caption": "texts/gift/aziza-ig.txt",
+    "media": [
+      "media/gift/aziza-gift-0.jpg",
+      "media/gift/aziza-gift-1.jpg",
+      "media/gift/aziza-gift-2.jpg",
+      "media/gift/aziza-gift-3.jpg",
+      "media/gift/aziza-gift-4.jpg",
+      "media/gift/aziza-gift-5.jpg"
+    ]
+  },
+  {
+    "id": "2026-12-18-1200-ig-tvoya-gift-ng",
+    "platform": "instagram",
+    "account": "tvoya",
+    "type": "carousel",
+    "when": "2026-12-18T12:00:00+03:00",
+    "caption": "texts/gift/julia-ig.txt",
+    "media": [
+      "media/gift/julia-gift-0.jpg",
+      "media/gift/julia-gift-1.jpg",
+      "media/gift/julia-gift-2.jpg",
+      "media/gift/julia-gift-3.jpg",
+      "media/gift/julia-gift-4.jpg",
+      "media/gift/julia-gift-5.jpg"
+    ]
   }
 ]
