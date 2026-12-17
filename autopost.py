@@ -346,7 +346,20 @@ def process_comments(dry=False):
                 if dry:
                     continue
                 rec = {"account": acc, "keyword": kw, "user": c.get("username"), "at": now.isoformat()}
+                # тому же человеку то же слово в директ — не чаще раза в сутки
+                recent = any(v.get("user") == c.get("username") and v.get("keyword") == kw and v.get("dm") == "ok"
+                             and v.get("account") == acc
+                             and (now - datetime.fromisoformat(v["at"])).total_seconds() < 24 * 3600
+                             for v in replied.values() if isinstance(v, dict) and v.get("at"))
                 try:
+                    if recent:
+                        rec["dm"] = "уже отправляли сегодня"
+                        public = random.choice(cfg.get("public_replies") or ["Отправила в директ 💌"])
+                        ig_call("POST", f"{cid}/replies", token, message=public)
+                        rec["reply"] = public
+                        replied[cid] = rec
+                        save(REPLIED, replied)
+                        continue
                     send_private_reply(acc, uid, token, cid, dm_text(kw))
                     rec["dm"] = "ok"
                     public = random.choice(cfg.get("public_replies") or ["Отправила в директ 💌"])
