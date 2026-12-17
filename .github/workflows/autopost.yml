@@ -3,7 +3,7 @@ name: Автопостинг
 on:
   schedule:
     # каждые 15 минут (время UTC; GitHub иногда запускает с задержкой 5–15 минут)
-    - cron: "7,22,37,52 * * * *"
+    - cron: "8,23,38,53 * * * *"
   workflow_dispatch:
     inputs:
       mode:
