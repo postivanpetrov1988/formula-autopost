@@ -43,11 +43,22 @@ def env(name):
     return "".join(v.split()) if name != "TG_CHAT_ID" else v
 
 
+# Основной способ (новые приложения Meta): один ключ системного пользователя
+# бизнес-портфолио — IG_TOKEN, работает через graph.facebook.com для обеих страниц.
+# Запасной способ: отдельные ключи Instagram для каждой страницы (graph.instagram.com).
+IG_SYSTEM_TOKEN = env("IG_TOKEN")
 IG_TOKENS = {
-    "tvoya": env("IG_TOKEN_TVOYA"),
-    "aziza": env("IG_TOKEN_AZIZA"),
+    "tvoya": env("IG_TOKEN_TVOYA") or IG_SYSTEM_TOKEN,
+    "aziza": env("IG_TOKEN_AZIZA") or IG_SYSTEM_TOKEN,
 }
+# ID профессиональных аккаунтов Instagram (не секрет, видны в Meta Business Suite)
+IG_IDS = {
+    "tvoya": "17841475689921474",   # @tvoya_formula_obraza
+    "aziza": "17841415338940352",   # @azizarusso
+}
+FB_GRAPH = os.environ.get("FB_GRAPH_BASE", "https://graph.facebook.com/v25.0")
 TG_TOKEN = env("TG_BOT_TOKEN")
+
 if TG_TOKEN.lower().startswith("bot") and ":" in TG_TOKEN:
     TG_TOKEN = TG_TOKEN[3:]
 TG_CHAT = env("TG_CHAT_ID")
@@ -89,9 +100,15 @@ class IGError(Exception):
     pass
 
 
+def ig_base(token):
+    # ключ системного пользователя работает через graph.facebook.com,
+    # ключ «входа через Instagram» (начинается с IG) — через graph.instagram.com
+    return IG_BASE if token.startswith("IG") else FB_GRAPH
+
+
 def ig_call(method, path, token, **params):
     params["access_token"] = token
-    r = requests.request(method, f"{IG_BASE}/{path}", data=params if method == "POST" else None,
+    r = requests.request(method, f"{ig_base(token)}/{path}", data=params if method == "POST" else None,
                          params=params if method == "GET" else None, timeout=120)
     try:
         js = r.json()
@@ -103,9 +120,13 @@ def ig_call(method, path, token, **params):
     return js
 
 
-def ig_user(token):
-    js = ig_call("GET", "me", token, fields="user_id,username")
-    return js["user_id"], js.get("username", "")
+def ig_user(token, account):
+    if token.startswith("IG"):
+        js = ig_call("GET", "me", token, fields="user_id,username")
+        return js["user_id"], js.get("username", "")
+    uid = IG_IDS[account]
+    js = ig_call("GET", uid, token, fields="username")
+    return uid, js.get("username", "")
 
 
 def ig_wait(container_id, token, timeout=600):
@@ -126,7 +147,7 @@ def ig_publish(post):
     token = IG_TOKENS.get(post["account"], "")
     if not token:
         raise IGError(f"нет ключа для аккаунта {post['account']}")
-    uid, uname = ig_user(token)
+    uid, uname = ig_user(token, post["account"])
     caption = read_text(post["caption"]) if post.get("caption") else ""
     kind = post["type"]
     if kind == "carousel":
@@ -217,7 +238,7 @@ def check():
             log(f"Instagram {acc}: ключ не задан")
             continue
         try:
-            uid, uname = ig_user(token)
+            uid, uname = ig_user(token, acc)
             log(f"Instagram {acc}: OK — @{uname} (id {uid})")
         except Exception as e:
             ok = False

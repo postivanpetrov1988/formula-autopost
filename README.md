@@ -11,7 +11,7 @@
 - `posted.json` — что уже вышло (заполняется само).
 
 **Ключи** хранятся только в Settings → Secrets and variables → Actions:
-`TG_BOT_TOKEN`, `TG_CHAT_ID`, `IG_TOKEN_TVOYA`, `IG_TOKEN_AZIZA`. В файлах репозитория ключей нет.
+`TG_BOT_TOKEN`, `TG_CHAT_ID`, `IG_TOKEN` (ключ системного пользователя для обеих страниц; запасной вариант — `IG_TOKEN_TVOYA` и `IG_TOKEN_AZIZA`). В файлах репозитория ключей нет.
 
 **Проверка без публикации:** Actions → «Автопостинг» → Run workflow → mode = check.
 

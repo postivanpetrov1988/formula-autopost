@@ -35,6 +35,7 @@ jobs:
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
           IG_TOKEN_TVOYA: ${{ secrets.IG_TOKEN_TVOYA }}
           IG_TOKEN_AZIZA: ${{ secrets.IG_TOKEN_AZIZA }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
         run: |
           if [ "${{ github.event.inputs.mode }}" = "check" ]; then
             python autopost.py --check
