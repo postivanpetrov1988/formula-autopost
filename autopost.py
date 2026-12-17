@@ -58,9 +58,11 @@ IG_IDS = {
     "tvoya": "17841475689921474",   # @tvoya_formula_obraza
     "aziza": "17841415338940352",   # @azizarusso
 }
-# Страница Facebook, связанная с аккаунтом (нужна для директа по старой схеме Meta)
+# Страница Facebook, связанная с аккаунтом (нужна для директа через страницу).
+# Если страницы здесь нет, скрипт ищет её сам через /me/accounts.
 FB_PAGES = {
     "aziza": "849939528701257",     # AzizaRusso
+    "tvoya": "1575343178984237",    # Твоя формула образа
 }
 FB_GRAPH = os.environ.get("FB_GRAPH_BASE", "https://graph.facebook.com/v25.0")
 TG_TOKEN = env("TG_BOT_TOKEN")
@@ -272,14 +274,29 @@ def send_private_reply(acc, uid, token, comment_id, text):
         return ig_json_post(f"{uid}/messages", token, body)
     except IGError as e:
         errors.append(f"через Instagram: {e}")
+    # страница, связанная с этим аккаунтом Instagram: сначала ищем через /me/accounts
+    candidates = []
+    try:
+        pages = ig_call("GET", "me/accounts", token,
+                        fields="id,name,access_token,instagram_business_account", limit="50").get("data", [])
+        for p in pages:
+            if (p.get("instagram_business_account") or {}).get("id") == uid and p.get("access_token"):
+                candidates.append((p["id"], p["access_token"]))
+    except IGError as e:
+        errors.append(f"список страниц: {e}")
     page = FB_PAGES.get(acc)
-    if page:
+    if page and page not in [c[0] for c in candidates]:
         try:
             ptoken = ig_call("GET", page, token, fields="access_token").get("access_token")
             if ptoken:
-                return ig_json_post(f"{page}/messages", ptoken, body)
+                candidates.append((page, ptoken))
         except IGError as e:
-            errors.append(f"через страницу: {e}")
+            errors.append(f"страница {page}: {e}")
+    for page_id, ptoken in candidates:
+        try:
+            return ig_json_post(f"{page_id}/messages", ptoken, body)
+        except IGError as e:
+            errors.append(f"через страницу {page_id}: {e}")
     raise IGError("; ".join(errors))
 
 
