@@ -323,6 +323,9 @@ def process_comments(dry=False):
                 comments = ig_call("GET", f"{m['id']}/comments", token,
                                    fields="id,text,timestamp,username", limit="50").get("data", [])
                 n_comments += len(comments)
+                if dry and os.environ.get("DEBUG_COMMENTS"):
+                    for c in comments:
+                        log(f"   [{acc}] пост {m['id']} {m.get('timestamp','')}: @{c.get('username')}: {(c.get('text') or '')[:40]!r}")
             except Exception as e:
                 log(f"Комментарии {acc}: ошибка чтения — {e}")
                 ok = False

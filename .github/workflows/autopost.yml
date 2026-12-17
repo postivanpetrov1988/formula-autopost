@@ -42,7 +42,7 @@ jobs:
           elif [ "${{ github.event.inputs.mode }}" = "probe" ]; then
             python autopost.py --probe
           elif [ "${{ github.event.inputs.mode }}" = "comments-dry" ]; then
-            python autopost.py --comments-dry
+            DEBUG_COMMENTS=1 python autopost.py --comments-dry
           else
             python autopost.py
           fi
