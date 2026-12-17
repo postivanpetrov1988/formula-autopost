@@ -7,10 +7,10 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "run — публиковать, check — только проверить ключи и расписание"
+        description: "run — публиковать, check — проверить ключи, probe — проверить право публикации (ничего не публикует)"
         default: "check"
         type: choice
-        options: [check, run]
+        options: [check, probe, run]
 
 permissions:
   contents: write
@@ -39,6 +39,8 @@ jobs:
         run: |
           if [ "${{ github.event.inputs.mode }}" = "check" ]; then
             python autopost.py --check
+          elif [ "${{ github.event.inputs.mode }}" = "probe" ]; then
+            python autopost.py --probe
           else
             python autopost.py
           fi

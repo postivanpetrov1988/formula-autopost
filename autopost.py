@@ -327,7 +327,29 @@ def run(dry=False):
     return failures == 0
 
 
+def probe():
+    """Проверка права на публикацию без публикации: создаём неопубликованный
+    контейнер с картинкой (он никому не виден и сам удаляется через 24 часа)."""
+    ok = True
+    sched = load(SCHEDULE, [])
+    img = next((m for p in sched for m in p.get("media", []) if m.endswith(".jpg")), None)
+    for acc, token in IG_TOKENS.items():
+        if not token or not img:
+            continue
+        try:
+            uid, uname = ig_user(token, acc)
+            js = ig_call("POST", f"{uid}/media", token, image_url=url_of(img))
+            ig_wait(js["id"], token, timeout=120)
+            log(f"Instagram {acc}: право на публикацию есть (тестовый контейнер готов, НЕ опубликован)")
+        except Exception as e:
+            ok = False
+            log(f"Instagram {acc}: публикация НЕ разрешена — {e}")
+    return ok
+
+
 if __name__ == "__main__":
+    if "--probe" in sys.argv:
+        sys.exit(0 if probe() else 1)
     if "--check" in sys.argv:
         sys.exit(0 if check() else 1)
     sys.exit(0 if run(dry="--dry-run" in sys.argv) else 1)
