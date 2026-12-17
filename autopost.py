@@ -1,0 +1,292 @@
+#!/usr/bin/env python3
+"""
+Автопостер «Твоя формула образа».
+
+Каждые 15 минут GitHub Actions запускает этот скрипт. Он читает schedule.json,
+находит посты, время которых уже наступило и которых ещё нет в posted.json,
+публикует их в Instagram (официальный Instagram API) и Telegram (Bot API)
+и записывает результат в posted.json.
+
+Ключи берутся только из переменных окружения (GitHub → Settings → Secrets):
+  TG_BOT_TOKEN      — токен бота из @BotFather
+  TG_CHAT_ID        — канал, например @tvoya_formula_obraza
+  IG_TOKEN_TVOYA    — ключ Instagram основной страницы
+  IG_TOKEN_AZIZA    — ключ Instagram страницы azizarusso
+
+Режимы:
+  python autopost.py            — опубликовать то, чему пришло время
+  python autopost.py --check    — только проверить ключи и расписание, ничего не публикуя
+  python autopost.py --dry-run  — показать, что было бы опубликовано
+"""
+import json
+import os
+import sys
+import time
+from datetime import datetime, timezone
+
+import requests
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+SCHEDULE = os.path.join(ROOT, "schedule.json")
+POSTED = os.path.join(ROOT, "posted.json")
+
+REPO = os.environ.get("GITHUB_REPOSITORY", "postivanpetrov1988/formula-autopost")
+BRANCH = os.environ.get("GITHUB_REF_NAME", "main")
+RAW = f"https://raw.githubusercontent.com/{REPO}/{BRANCH}/"
+
+IG_BASE = os.environ.get("IG_API_BASE", "https://graph.instagram.com")
+TG_BASE = "https://api.telegram.org"
+
+IG_TOKENS = {
+    "tvoya": os.environ.get("IG_TOKEN_TVOYA", ""),
+    "aziza": os.environ.get("IG_TOKEN_AZIZA", ""),
+}
+TG_TOKEN = os.environ.get("TG_BOT_TOKEN", "")
+TG_CHAT = os.environ.get("TG_CHAT_ID", "")
+
+# Не публиковать посты, которые опоздали больше чем на 6 часов (например, если
+# GitHub долго не запускал задачу) — лучше пропустить, чем выйти ночью.
+MAX_LATE_SEC = 6 * 3600
+
+
+def log(*a):
+    print(*a, flush=True)
+
+
+def load(path, default):
+    if not os.path.exists(path):
+        return default
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def save(path, data):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+
+
+def read_text(rel):
+    with open(os.path.join(ROOT, rel), encoding="utf-8-sig") as f:
+        return f.read().strip()
+
+
+def url_of(rel):
+    return RAW + "/".join(requests.utils.quote(p) for p in rel.split("/"))
+
+
+# ---------------- Instagram ----------------
+
+class IGError(Exception):
+    pass
+
+
+def ig_call(method, path, token, **params):
+    params["access_token"] = token
+    r = requests.request(method, f"{IG_BASE}/{path}", data=params if method == "POST" else None,
+                         params=params if method == "GET" else None, timeout=120)
+    try:
+        js = r.json()
+    except ValueError:
+        raise IGError(f"{r.status_code} {r.text[:300]}")
+    if r.status_code >= 400 or "error" in js:
+        err = js.get("error", {})
+        raise IGError(f"{r.status_code} {err.get('message', js)}")
+    return js
+
+
+def ig_user(token):
+    js = ig_call("GET", "me", token, fields="user_id,username")
+    return js["user_id"], js.get("username", "")
+
+
+def ig_wait(container_id, token, timeout=600):
+    t0 = time.time()
+    while True:
+        js = ig_call("GET", container_id, token, fields="status_code,status")
+        st = js.get("status_code")
+        if st == "FINISHED":
+            return
+        if st in ("ERROR", "EXPIRED"):
+            raise IGError(f"контейнер {container_id}: {js.get('status')}")
+        if time.time() - t0 > timeout:
+            raise IGError(f"контейнер {container_id} не готов за {timeout} с ({st})")
+        time.sleep(10)
+
+
+def ig_publish(post):
+    token = IG_TOKENS.get(post["account"], "")
+    if not token:
+        raise IGError(f"нет ключа для аккаунта {post['account']}")
+    uid, uname = ig_user(token)
+    caption = read_text(post["caption"]) if post.get("caption") else ""
+    kind = post["type"]
+    if kind == "carousel":
+        children = []
+        for rel in post["media"]:
+            js = ig_call("POST", f"{uid}/media", token, image_url=url_of(rel), is_carousel_item="true")
+            children.append(js["id"])
+        for c in children:
+            ig_wait(c, token)
+        js = ig_call("POST", f"{uid}/media", token, media_type="CAROUSEL",
+                     children=",".join(children), caption=caption)
+    elif kind == "image":
+        js = ig_call("POST", f"{uid}/media", token, image_url=url_of(post["media"][0]), caption=caption)
+    elif kind == "reel":
+        js = ig_call("POST", f"{uid}/media", token, media_type="REELS",
+                     video_url=url_of(post["media"][0]), caption=caption, share_to_feed="true")
+    else:
+        raise IGError(f"неизвестный тип {kind}")
+    container = js["id"]
+    ig_wait(container, token, timeout=900)
+    pub = ig_call("POST", f"{uid}/media_publish", token, creation_id=container)
+    media_id = pub["id"]
+    link = ""
+    try:
+        link = ig_call("GET", media_id, token, fields="permalink").get("permalink", "")
+    except IGError:
+        pass
+    return {"instagram": uname, "media_id": media_id, "link": link}
+
+
+# ---------------- Telegram ----------------
+
+class TGError(Exception):
+    pass
+
+
+def tg(method, **payload):
+    r = requests.post(f"{TG_BASE}/bot{TG_TOKEN}/{method}", json=payload, timeout=120)
+    js = r.json()
+    if not js.get("ok"):
+        raise TGError(f"{method}: {js.get('description', js)}")
+    return js["result"]
+
+
+def tg_publish(post):
+    if not TG_TOKEN or not TG_CHAT:
+        raise TGError("нет TG_BOT_TOKEN или TG_CHAT_ID")
+    text = read_text(post["caption"]) if post.get("caption") else ""
+    media = post.get("media", [])
+    ids = []
+    if not media:
+        res = tg("sendMessage", chat_id=TG_CHAT, text=text)
+        return {"message_ids": [res["message_id"]]}
+    fits = len(text) <= 1024
+    if len(media) == 1:
+        rel = media[0]
+        method, field = ("sendVideo", "video") if rel.lower().endswith(".mp4") else ("sendPhoto", "photo")
+        args = {"chat_id": TG_CHAT, field: url_of(rel)}
+        if fits:
+            args["caption"] = text
+        ids.append(tg(method, **args)["message_id"])
+    else:
+        group = []
+        for i, rel in enumerate(media[:10]):
+            item = {"type": "video" if rel.lower().endswith(".mp4") else "photo", "media": url_of(rel)}
+            if i == 0 and fits:
+                item["caption"] = text
+            group.append(item)
+        ids += [m["message_id"] for m in tg("sendMediaGroup", chat_id=TG_CHAT, media=group)]
+    if text and not fits:
+        ids.append(tg("sendMessage", chat_id=TG_CHAT, text=text)["message_id"])
+    return {"message_ids": ids}
+
+
+# ---------------- main ----------------
+
+def parse_when(s):
+    dt = datetime.fromisoformat(s)
+    if dt.tzinfo is None:
+        raise ValueError(f"у времени нет часового пояса: {s}")
+    return dt
+
+
+def check():
+    ok = True
+    for acc, token in IG_TOKENS.items():
+        if not token:
+            log(f"Instagram {acc}: ключ не задан")
+            continue
+        try:
+            uid, uname = ig_user(token)
+            log(f"Instagram {acc}: OK — @{uname} (id {uid})")
+        except Exception as e:
+            ok = False
+            log(f"Instagram {acc}: ОШИБКА — {e}")
+    if TG_TOKEN:
+        try:
+            me = tg("getMe")
+            log(f"Telegram бот: OK — @{me.get('username')}")
+            if TG_CHAT:
+                chat = tg("getChat", chat_id=TG_CHAT)
+                log(f"Telegram канал: OK — {chat.get('title')}")
+        except Exception as e:
+            ok = False
+            log(f"Telegram: ОШИБКА — {e}")
+    else:
+        log("Telegram: ключ не задан")
+    sched = load(SCHEDULE, [])
+    posted = load(POSTED, {})
+    ids = set()
+    for p in sched:
+        if p["id"] in ids:
+            ok = False
+            log(f"повтор id: {p['id']}")
+        ids.add(p["id"])
+        parse_when(p["when"])
+        for rel in p.get("media", []):
+            if not os.path.exists(os.path.join(ROOT, rel)):
+                ok = False
+                log(f"{p['id']}: нет файла {rel}")
+        if p.get("caption") and not os.path.exists(os.path.join(ROOT, p["caption"])):
+            ok = False
+            log(f"{p['id']}: нет текста {p['caption']}")
+    left = [p for p in sched if p["id"] not in posted]
+    log(f"В расписании {len(sched)} постов, ждут публикации {len(left)}.")
+    for p in sorted(left, key=lambda p: parse_when(p["when"])):
+        log(f"  {p['when']}  {p['platform']:9} {p.get('account', ''):6} {p['id']}")
+    return ok
+
+
+def run(dry=False):
+    sched = load(SCHEDULE, [])
+    posted = load(POSTED, {})
+    now = datetime.now(timezone.utc)
+    failures = 0
+    due = sorted((p for p in sched if p["id"] not in posted and parse_when(p["when"]) <= now),
+                 key=lambda p: parse_when(p["when"]))
+    if not due:
+        log("Публиковать пока нечего.")
+    for p in due:
+        late = (now - parse_when(p["when"])).total_seconds()
+        if late > MAX_LATE_SEC:
+            log(f"ПРОПУСК {p['id']}: опоздание {int(late // 60)} мин")
+            posted[p["id"]] = {"skipped": "too late", "at": now.isoformat()}
+            continue
+        log(f"Публикую {p['id']} ({p['platform']})")
+        if dry:
+            continue
+        try:
+            if p["platform"] == "instagram":
+                res = ig_publish(p)
+            elif p["platform"] == "telegram":
+                res = tg_publish(p)
+            else:
+                raise ValueError(f"неизвестная площадка {p['platform']}")
+            res["at"] = datetime.now(timezone.utc).isoformat()
+            posted[p["id"]] = res
+            log(f"  готово: {res}")
+        except Exception as e:
+            failures += 1
+            log(f"  ОШИБКА: {e}")
+        save(POSTED, posted)
+    if not dry:
+        save(POSTED, posted)
+    return failures == 0
+
+
+if __name__ == "__main__":
+    if "--check" in sys.argv:
+        sys.exit(0 if check() else 1)
+    sys.exit(0 if run(dry="--dry-run" in sys.argv) else 1)
