@@ -158,6 +158,9 @@ def ig_publish(post):
     uid, uname = ig_user(token, post["account"])
     caption = read_text(post["caption"]) if post.get("caption") else ""
     kind = post["type"]
+    # Метка «Информация об ИИ» (is_ai_generated). По умолчанию ставим всем постам:
+    # картинки и видео проекта созданы с помощью ИИ. Отключить для поста: "ai": false.
+    ai = {"is_ai_generated": "true"} if post.get("ai", True) else {}
     if kind == "carousel":
         children = []
         for rel in post["media"]:
@@ -166,12 +169,12 @@ def ig_publish(post):
         for c in children:
             ig_wait(c, token)
         js = ig_call("POST", f"{uid}/media", token, media_type="CAROUSEL",
-                     children=",".join(children), caption=caption)
+                     children=",".join(children), caption=caption, **ai)
     elif kind == "image":
-        js = ig_call("POST", f"{uid}/media", token, image_url=url_of(post["media"][0]), caption=caption)
+        js = ig_call("POST", f"{uid}/media", token, image_url=url_of(post["media"][0]), caption=caption, **ai)
     elif kind == "reel":
         js = ig_call("POST", f"{uid}/media", token, media_type="REELS",
-                     video_url=url_of(post["media"][0]), caption=caption, share_to_feed="true")
+                     video_url=url_of(post["media"][0]), caption=caption, share_to_feed="true", **ai)
     else:
         raise IGError(f"неизвестный тип {kind}")
     container = js["id"]
@@ -524,7 +527,7 @@ def probe():
             continue
         try:
             uid, uname = ig_user(token, acc)
-            js = ig_call("POST", f"{uid}/media", token, image_url=url_of(img))
+            js = ig_call("POST", f"{uid}/media", token, image_url=url_of(img), is_ai_generated="true")
             ig_wait(js["id"], token, timeout=120)
             log(f"Instagram {acc}: право на публикацию есть (тестовый контейнер готов, НЕ опубликован)")
         except Exception as e:
