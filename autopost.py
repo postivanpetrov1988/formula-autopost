@@ -299,7 +299,9 @@ def process_comments(dry=False):
     replied = load(REPLIED, {})
     now = datetime.now(timezone.utc)
     ok = True
+    seen_tokens = set()
     for acc, token in IG_TOKENS.items():
+        n_media = n_comments = 0
         if not token:
             continue
         try:
@@ -316,9 +318,11 @@ def process_comments(dry=False):
                 continue
             if (now - ts).total_seconds() > COMMENT_MAX_AGE_SEC:
                 continue
+            n_media += 1
             try:
                 comments = ig_call("GET", f"{m['id']}/comments", token,
                                    fields="id,text,timestamp,username", limit="50").get("data", [])
+                n_comments += len(comments)
             except Exception as e:
                 log(f"Комментарии {acc}: ошибка чтения — {e}")
                 ok = False
@@ -361,6 +365,8 @@ def process_comments(dry=False):
                     continue   # ничего не получилось — попробуем снова при следующем запуске
                 replied[cid] = rec
                 save(REPLIED, replied)
+        if dry:
+            log(f"Комментарии {acc}: просмотрено постов за 7 дней — {n_media}, комментариев — {n_comments}")
     return ok
 
 
