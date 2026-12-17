@@ -7,10 +7,10 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "run — публиковать, check — проверить ключи, probe — проверить право публикации (ничего не публикует)"
+        description: "run — публиковать и отвечать, check — проверить ключи, probe — право публикации, comments-dry — найти кодовые слова без ответа"
         default: "check"
         type: choice
-        options: [check, probe, run]
+        options: [check, probe, comments-dry, run]
 
 permissions:
   contents: write
@@ -41,6 +41,8 @@ jobs:
             python autopost.py --check
           elif [ "${{ github.event.inputs.mode }}" = "probe" ]; then
             python autopost.py --probe
+          elif [ "${{ github.event.inputs.mode }}" = "comments-dry" ]; then
+            python autopost.py --comments-dry
           else
             python autopost.py
           fi
@@ -49,5 +51,5 @@ jobs:
         run: |
           git config user.name "autopost-bot"
           git config user.email "autopost-bot@users.noreply.github.com"
-          git add posted.json
+          git add posted.json replied.json
           git diff --cached --quiet || (git commit -m "Отметки о публикации" && git pull --rebase && git push)

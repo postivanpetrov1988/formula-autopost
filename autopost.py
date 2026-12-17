@@ -29,6 +29,8 @@ import requests
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SCHEDULE = os.path.join(ROOT, "schedule.json")
 POSTED = os.path.join(ROOT, "posted.json")
+KEYWORDS = os.path.join(ROOT, "keywords.json")
+REPLIED = os.path.join(ROOT, "replied.json")
 
 REPO = os.environ.get("GITHUB_REPOSITORY", "postivanpetrov1988/formula-autopost")
 BRANCH = os.environ.get("GITHUB_REF_NAME", "main")
@@ -55,6 +57,10 @@ IG_TOKENS = {
 IG_IDS = {
     "tvoya": "17841475689921474",   # @tvoya_formula_obraza
     "aziza": "17841415338940352",   # @azizarusso
+}
+# Страница Facebook, связанная с аккаунтом (нужна для директа по старой схеме Meta)
+FB_PAGES = {
+    "aziza": "849939528701257",     # AzizaRusso
 }
 FB_GRAPH = os.environ.get("FB_GRAPH_BASE", "https://graph.facebook.com/v25.0")
 TG_TOKEN = env("TG_BOT_TOKEN")
@@ -222,6 +228,140 @@ def tg_publish(post):
     return {"message_ids": ids}
 
 
+
+
+# ---------------- Ответы на кодовые слова в комментариях ----------------
+
+import random
+import re
+
+COMMENT_MAX_AGE_SEC = 7 * 24 * 3600   # Instagram разрешает личный ответ на комментарий 7 дней
+
+
+def norm_words(text):
+    t = (text or "").upper().replace("Ё", "Е")
+    # латинские буквы-двойники → кириллица (ГAЙД, ЦBЕТ и т.п.)
+    t = t.translate(str.maketrans("AEKMHOPCTXBY", "АЕКМНОРСТХВУ"))
+    return set(re.findall(r"[А-ЯA-Z]+", t))
+
+
+def match_keyword(text, keywords):
+    words = norm_words(text)
+    for kw in keywords:
+        if kw.startswith("_"):
+            continue
+        if kw.upper().replace("Ё", "Е") in words:
+            return kw
+    return None
+
+
+def ig_json_post(path, token, body):
+    r = requests.post(f"{ig_base(token)}/{path}", params={"access_token": token}, json=body, timeout=60)
+    js = r.json()
+    if r.status_code >= 400 or "error" in js:
+        raise IGError(f"{r.status_code} {js.get('error', {}).get('message', js)}")
+    return js
+
+
+def send_private_reply(acc, uid, token, comment_id, text):
+    """Личное сообщение автору комментария (Private Replies). Пробуем новую схему
+    (через аккаунт Instagram), затем старую (через связанную страницу Facebook)."""
+    body = {"recipient": {"comment_id": comment_id}, "message": {"text": text}}
+    errors = []
+    try:
+        return ig_json_post(f"{uid}/messages", token, body)
+    except IGError as e:
+        errors.append(f"через Instagram: {e}")
+    page = FB_PAGES.get(acc)
+    if page:
+        try:
+            ptoken = ig_call("GET", page, token, fields="access_token").get("access_token")
+            if ptoken:
+                return ig_json_post(f"{page}/messages", ptoken, body)
+        except IGError as e:
+            errors.append(f"через страницу: {e}")
+    raise IGError("; ".join(errors))
+
+
+def process_comments(dry=False):
+    cfg = load(KEYWORDS, None)
+    if not cfg:
+        return True
+    site = cfg.get("site", "")
+    kws = cfg.get("keywords", {})
+
+    def dm_text(kw):
+        t = kws[kw]
+        while t.startswith("@"):          # ссылка на другое слово: "@ГАЙД"
+            t = kws[t[1:]]
+        return t.replace("{site}", site)
+
+    replied = load(REPLIED, {})
+    now = datetime.now(timezone.utc)
+    ok = True
+    for acc, token in IG_TOKENS.items():
+        if not token:
+            continue
+        try:
+            uid, uname = ig_user(token, acc)
+            media = ig_call("GET", f"{uid}/media", token, fields="id,timestamp", limit="15").get("data", [])
+        except Exception as e:
+            log(f"Комментарии {acc}: не удалось получить посты — {e}")
+            ok = False
+            continue
+        for m in media:
+            try:
+                ts = datetime.strptime(m["timestamp"], "%Y-%m-%dT%H:%M:%S%z")
+            except Exception:
+                continue
+            if (now - ts).total_seconds() > COMMENT_MAX_AGE_SEC:
+                continue
+            try:
+                comments = ig_call("GET", f"{m['id']}/comments", token,
+                                   fields="id,text,timestamp,username", limit="50").get("data", [])
+            except Exception as e:
+                log(f"Комментарии {acc}: ошибка чтения — {e}")
+                ok = False
+                continue
+            for c in comments:
+                cid = c["id"]
+                if cid in replied:
+                    continue
+                if (c.get("username") or "").lower() == (uname or "").lower():
+                    continue          # свои комментарии не трогаем
+                kw = match_keyword(c.get("text", ""), kws)
+                if not kw:
+                    continue
+                try:
+                    cts = datetime.strptime(c["timestamp"], "%Y-%m-%dT%H:%M:%S%z")
+                    if (now - cts).total_seconds() > COMMENT_MAX_AGE_SEC:
+                        continue
+                except Exception:
+                    pass
+                log(f"Комментарий «{kw}» от @{c.get('username')} ({acc})")
+                if dry:
+                    continue
+                rec = {"account": acc, "keyword": kw, "user": c.get("username"), "at": now.isoformat()}
+                try:
+                    send_private_reply(acc, uid, token, cid, dm_text(kw))
+                    rec["dm"] = "ok"
+                    public = random.choice(cfg.get("public_replies") or ["Отправила в директ 💌"])
+                except Exception as e:
+                    rec["dm"] = f"ошибка: {e}"
+                    log(f"  директ не отправлен: {e}")
+                    public = random.choice(cfg.get("fallback_replies") or ["Ссылка в шапке профиля 👆"])
+                try:
+                    ig_call("POST", f"{cid}/replies", token, message=public)
+                    rec["reply"] = public
+                except Exception as e:
+                    rec["reply"] = f"ошибка: {e}"
+                    log(f"  ответ под комментарием не отправлен: {e}")
+                    ok = False
+                replied[cid] = rec
+                save(REPLIED, replied)
+    return ok
+
+
 # ---------------- main ----------------
 
 def parse_when(s):
@@ -324,6 +464,11 @@ def run(dry=False):
         save(POSTED, posted)
     if not dry:
         save(POSTED, posted)
+    try:
+        comments_ok = process_comments(dry=dry)
+    except Exception as e:
+        log(f"Комментарии: ошибка — {e}")
+        comments_ok = True   # не помечаем весь запуск ошибкой из-за комментариев
     return failures == 0
 
 
@@ -348,6 +493,8 @@ def probe():
 
 
 if __name__ == "__main__":
+    if "--comments-dry" in sys.argv:
+        sys.exit(0 if process_comments(dry=True) else 1)
     if "--probe" in sys.argv:
         sys.exit(0 if probe() else 1)
     if "--check" in sys.argv:
