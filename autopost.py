@@ -184,8 +184,14 @@ def ig_publish(post):
                 "audio_volume": int(post.get("audio_volume", 100)),
                 "video_volume": int(post.get("video_volume", 30)),
             })
+        # Пробный рилс (trial reel): показывается только тем, кто не подписан.
+        # "trial": "SS_PERFORMANCE" — Instagram сам покажет подписчикам, если зайдёт; "MANUAL" — вручную в приложении.
+        if post.get("trial"):
+            extra["trial_params"] = json.dumps({"graduation_strategy": post["trial"]})
+        else:
+            extra["share_to_feed"] = "true"
         js = ig_call("POST", f"{uid}/media", token, media_type="REELS",
-                     video_url=url_of(post["media"][0]), caption=caption, share_to_feed="true", **ai, **extra)
+                     video_url=url_of(post["media"][0]), caption=caption, **ai, **extra)
     else:
         raise IGError(f"неизвестный тип {kind}")
     container = js["id"]
@@ -687,6 +693,14 @@ def probe_reels():
             log(f"Рилс с музыкой ({acc}, {p['id']}): контейнер готов — публикация пройдёт (не опубликован)")
         except Exception as e:
             log(f"Рилс с музыкой ({acc}, {p['id']}): ОШИБКА — {e}")
+        try:
+            js = ig_call("POST", f"{uid}/media", token, media_type="REELS", video_url=url_of(p["media"][0]),
+                         caption="проверка пробного рилс", is_ai_generated="true",
+                         trial_params=json.dumps({"graduation_strategy": "SS_PERFORMANCE"}))
+            ig_wait(js["id"], token, timeout=300)
+            log(f"Пробные рилс ({acc}): контейнер готов — доступны (не опубликован)")
+        except Exception as e:
+            log(f"Пробные рилс ({acc}): недоступны — {e}")
 
 
 AUDIO_QUERIES = os.path.join(ROOT, "audio_queries.json")
