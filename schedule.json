@@ -1,398 +1,413 @@
 [
-  {
-    "id": "2026-12-18-0036-ig-aziza-gift-ng",
-    "platform": "instagram",
-    "account": "aziza",
-    "type": "carousel",
-    "when": "2026-12-18T00:36:00+03:00",
-    "caption": "texts/gift/aziza-ig.txt",
-    "media": [
-      "media/gift/aziza-gift-0.jpg",
-      "media/gift/aziza-gift-1.jpg",
-      "media/gift/aziza-gift-2.jpg",
-      "media/gift/aziza-gift-3.jpg",
-      "media/gift/aziza-gift-4.jpg",
-      "media/gift/aziza-gift-5.jpg"
-    ]
-  },
-  {
-    "id": "2026-12-18-1200-ig-tvoya-gift-ng",
-    "platform": "instagram",
-    "account": "tvoya",
-    "type": "carousel",
-    "when": "2026-12-18T12:00:00+03:00",
-    "caption": "texts/gift/julia-ig.txt",
-    "media": [
-      "media/gift/julia-gift-0.jpg",
-      "media/gift/julia-gift-1.jpg",
-      "media/gift/julia-gift-2.jpg",
-      "media/gift/julia-gift-3.jpg",
-      "media/gift/julia-gift-4.jpg",
-      "media/gift/julia-gift-5.jpg"
-    ],
-    "music": "«С любимыми не расставайтесь» — Ёлка, Илья Лагутенко"
-  },
-  {
-    "id": "2026-12-18-1500-ig-tvoya-baza-klassik",
-    "when": "2026-12-18T15:00:00+03:00",
-    "platform": "instagram",
-    "account": "tvoya",
-    "type": "carousel",
-    "media": [
-      "media/w51/06-0.jpg",
-      "media/w51/06-1.jpg",
-      "media/w51/06-2.jpg",
-      "media/w51/06-3.jpg",
-      "media/w51/06-4.jpg"
-    ],
-    "caption": "texts/w51/06-ig.txt",
-    "music": "«Щелкунчик», па-де-де — London Symphony Orchestra"
-  },
-  {
-    "id": "2026-12-18-1930-ig-tvoya-baza-romantik",
-    "when": "2026-12-18T19:30:00+03:00",
-    "platform": "instagram",
-    "account": "tvoya",
-    "type": "carousel",
-    "media": [
-      "media/w51/07-0.jpg",
-      "media/w51/07-1.jpg",
-      "media/w51/07-2.jpg",
-      "media/w51/07-3.jpg",
-      "media/w51/07-4.jpg"
-    ],
-    "caption": "texts/w51/07-ig.txt",
-    "music": "Deck The Halls (Jazz) — Global Genius"
-  },
-  {
-    "id": "2026-12-18-2000-tg-baza-klassik",
-    "when": "2026-12-18T20:00:00+03:00",
-    "platform": "telegram",
-    "media": [
-      "media/w51/06-0.jpg",
-      "media/w51/06-1.jpg",
-      "media/w51/06-2.jpg",
-      "media/w51/06-3.jpg",
-      "media/w51/06-4.jpg"
-    ],
-    "caption": "texts/w51/06-tg.txt"
-  },
-  {
-    "id": "2026-12-19-1100-tg-start",
-    "platform": "telegram",
-    "when": "2026-12-19T11:00:00+03:00",
-    "caption": "texts/w52/tg-start.txt",
-    "media": []
-  },
-  {
-    "id": "2026-12-19-1200-ig-tvoya-baza-dramatik",
-    "when": "2026-12-19T12:00:00+03:00",
-    "platform": "instagram",
-    "account": "tvoya",
-    "type": "carousel",
-    "media": [
-      "media/w51/09-0.jpg",
-      "media/w51/09-1.jpg",
-      "media/w51/09-2.jpg",
-      "media/w51/09-3.jpg",
-      "media/w51/09-4.jpg"
-    ],
-    "caption": "texts/w51/09-ig.txt"
-  },
-  {
-    "id": "2026-12-19-1930-ig-tvoya-baza-estestv",
-    "when": "2026-12-19T19:30:00+03:00",
-    "platform": "instagram",
-    "account": "tvoya",
-    "type": "carousel",
-    "media": [
-      "media/w51/11-0.jpg",
-      "media/w51/11-1.jpg",
-      "media/w51/11-2.jpg",
-      "media/w51/11-3.jpg",
-      "media/w51/11-4.jpg"
-    ],
-    "caption": "texts/w51/11-ig.txt"
-  },
-  {
-    "id": "2026-12-19-2000-tg-baza-dramatik",
-    "when": "2026-12-19T20:00:00+03:00",
-    "platform": "telegram",
-    "media": [
-      "media/w51/09-0.jpg",
-      "media/w51/09-1.jpg",
-      "media/w51/09-2.jpg",
-      "media/w51/09-3.jpg",
-      "media/w51/09-4.jpg"
-    ],
-    "caption": "texts/w51/09-tg.txt"
-  },
-  {
-    "id": "2026-12-19-2100-ig-aziza-reel-baza",
-    "platform": "instagram",
-    "account": "aziza",
-    "type": "reel",
-    "when": "2026-12-19T21:00:00+03:00",
-    "caption": "texts/w52/reel-baza-aziza-ig.txt",
-    "media": [
-      "media/w52/reel-baza-aziza.mp4"
-    ],
-    "audio_id": "539227983886528",
-    "audio_volume": 100,
-    "video_volume": 0,
-    "music": "«Метелица» — Валерия"
-  },
-  {
-    "id": "2026-12-20-1200-ig-tvoya-baza-gamin",
-    "when": "2026-12-20T12:00:00+03:00",
-    "platform": "instagram",
-    "account": "tvoya",
-    "type": "carousel",
-    "media": [
-      "media/w51/13-0.jpg",
-      "media/w51/13-1.jpg",
-      "media/w51/13-2.jpg",
-      "media/w51/13-3.jpg",
-      "media/w51/13-4.jpg"
-    ],
-    "caption": "texts/w51/13-ig.txt"
-  },
-  {
-    "id": "2026-12-20-1200-tg-baza-romantik",
-    "platform": "telegram",
-    "when": "2026-12-20T12:00:00+03:00",
-    "caption": "texts/w51/07-tg.txt",
-    "media": [
-      "media/w51/07-0.jpg",
-      "media/w51/07-1.jpg",
-      "media/w51/07-2.jpg",
-      "media/w51/07-3.jpg",
-      "media/w51/07-4.jpg"
-    ]
-  },
-  {
-    "id": "2026-12-20-1930-ig-tvoya-baza-effekt",
-    "when": "2026-12-20T19:30:00+03:00",
-    "platform": "instagram",
-    "account": "tvoya",
-    "type": "carousel",
-    "media": [
-      "media/w51/15-0.jpg",
-      "media/w51/15-1.jpg",
-      "media/w51/15-2.jpg",
-      "media/w51/15-3.jpg",
-      "media/w51/15-4.jpg"
-    ],
-    "caption": "texts/w51/15-ig.txt"
-  },
-  {
-    "id": "2026-12-20-2000-tg-baza-gamin",
-    "when": "2026-12-20T20:00:00+03:00",
-    "platform": "telegram",
-    "media": [
-      "media/w51/13-0.jpg",
-      "media/w51/13-1.jpg",
-      "media/w51/13-2.jpg",
-      "media/w51/13-3.jpg",
-      "media/w51/13-4.jpg"
-    ],
-    "caption": "texts/w51/13-tg.txt"
-  },
-  {
-    "id": "2026-12-20-2100-ig-aziza-reel-trio",
-    "platform": "instagram",
-    "account": "aziza",
-    "type": "reel",
-    "when": "2026-12-20T21:00:00+03:00",
-    "caption": "texts/w52/reel-trio-aziza-ig.txt",
-    "media": [
-      "media/w52/reel-trio-aziza.mp4"
-    ],
-    "audio_id": "1583825469924235",
-    "audio_volume": 100,
-    "video_volume": 0,
-    "music": "Masterpiece — LAVLO"
-  },
-  {
-    "id": "2026-12-21-1200-ig-tvoya-reel-baza",
-    "platform": "instagram",
-    "account": "tvoya",
-    "type": "reel",
-    "when": "2026-12-21T12:00:00+03:00",
-    "caption": "texts/w52/reel-baza-julia-ig.txt",
-    "media": [
-      "media/w52/reel-baza-julia.mp4"
-    ],
-    "audio_id": "4222440554715903",
-    "audio_volume": 100,
-    "video_volume": 0,
-    "music": "Christmas Cheer — Mandy Madison"
-  },
-  {
-    "id": "2026-12-21-1205-tg-pravilo-cvet",
-    "platform": "telegram",
-    "when": "2026-12-21T12:05:00+03:00",
-    "caption": "texts/w52/tg-pravilo-cvet.txt",
-    "media": []
-  },
-  {
-    "id": "2026-12-21-1930-ig-tvoya-baza-ekspress",
-    "when": "2026-12-21T19:30:00+03:00",
-    "platform": "instagram",
-    "account": "tvoya",
-    "type": "carousel",
-    "media": [
-      "media/w51/17-0.jpg",
-      "media/w51/17-1.jpg",
-      "media/w51/17-2.jpg",
-      "media/w51/17-3.jpg",
-      "media/w51/17-4.jpg"
-    ],
-    "caption": "texts/w51/17-ig.txt"
-  },
-  {
-    "id": "2026-12-21-2000-tg-baza-ekspress",
-    "when": "2026-12-21T20:00:00+03:00",
-    "platform": "telegram",
-    "media": [
-      "media/w51/17-0.jpg",
-      "media/w51/17-1.jpg",
-      "media/w51/17-2.jpg",
-      "media/w51/17-3.jpg",
-      "media/w51/17-4.jpg"
-    ],
-    "caption": "texts/w51/17-tg.txt"
-  },
-  {
-    "id": "2026-12-22-1200-tg-baza-estestv",
-    "platform": "telegram",
-    "when": "2026-12-22T12:00:00+03:00",
-    "caption": "texts/w51/11-tg.txt",
-    "media": [
-      "media/w51/11-0.jpg",
-      "media/w51/11-1.jpg",
-      "media/w51/11-2.jpg",
-      "media/w51/11-3.jpg",
-      "media/w51/11-4.jpg"
-    ]
-  },
-  {
-    "id": "2026-12-22-1200-ig-tvoya-reel-trio",
-    "platform": "instagram",
-    "account": "tvoya",
-    "type": "reel",
-    "when": "2026-12-22T12:00:00+03:00",
-    "caption": "texts/w52/reel-trio-julia-ig.txt",
-    "media": [
-      "media/w52/reel-trio-julia.mp4"
-    ],
-    "audio_id": "523966117385305",
-    "audio_volume": 100,
-    "video_volume": 0,
-    "music": "Big Leagues (Instrumental) — Mike Floss"
-  },
-  {
-    "id": "2026-12-22-1930-ig-tvoya-klassik-ili-estestv",
-    "when": "2026-12-22T19:30:00+03:00",
-    "platform": "instagram",
-    "account": "tvoya",
-    "type": "carousel",
-    "media": [
-      "media/w51/12-0.jpg",
-      "media/w51/12-1.jpg",
-      "media/w51/12-2.jpg",
-      "media/w51/12-3.jpg",
-      "media/w51/12-4.jpg",
-      "media/w51/12-5.jpg",
-      "media/w51/12-6.jpg"
-    ],
-    "caption": "texts/w51/12-ig.txt"
-  },
-  {
-    "id": "2026-12-22-2000-tg-klassik-ili-estestv",
-    "when": "2026-12-22T20:00:00+03:00",
-    "platform": "telegram",
-    "media": [
-      "media/w51/12-0.jpg",
-      "media/w51/12-1.jpg",
-      "media/w51/12-2.jpg",
-      "media/w51/12-3.jpg",
-      "media/w51/12-4.jpg",
-      "media/w51/12-5.jpg",
-      "media/w51/12-6.jpg"
-    ],
-    "caption": "texts/w51/12-tg.txt"
-  },
-  {
-    "id": "2026-12-23-1200-tg-ugadaika",
-    "platform": "telegram",
-    "when": "2026-12-23T12:00:00+03:00",
-    "caption": "texts/w52/tg-ugadaika.txt",
-    "media": [
-      "media/w52/ugadaika.jpg"
-    ],
-    "poll": {
-      "question": "Какой это психотип?",
-      "options": [
-        "Драматический",
-        "Эффектный",
-        "Экспрессивный",
-        "Романтический"
-      ],
-      "correct": 2,
-      "explanation": "Экспрессивный: бархат с вышивкой и зеркальцами, народный принт, бахрома из пайеток — образ рассказывает историю."
-    }
-  },
-  {
-    "id": "2026-12-23-1930-ig-tvoya-zoloto-serebro",
-    "when": "2026-12-23T19:30:00+03:00",
-    "platform": "instagram",
-    "account": "tvoya",
-    "type": "carousel",
-    "media": [
-      "media/w51/18-0.jpg",
-      "media/w51/18-1.jpg",
-      "media/w51/18-2.jpg",
-      "media/w51/18-3.jpg",
-      "media/w51/18-4.jpg",
-      "media/w51/18-5.jpg"
-    ],
-    "caption": "texts/w51/18-ig.txt"
-  },
-  {
-    "id": "2026-12-23-2000-tg-zoloto-serebro",
-    "when": "2026-12-23T20:00:00+03:00",
-    "platform": "telegram",
-    "media": [
-      "media/w51/18-0.jpg",
-      "media/w51/18-1.jpg",
-      "media/w51/18-2.jpg",
-      "media/w51/18-3.jpg",
-      "media/w51/18-4.jpg",
-      "media/w51/18-5.jpg"
-    ],
-    "caption": "texts/w51/18-tg.txt"
-  },
-  {
-    "id": "2026-12-24-1200-tg-baza-effekt",
-    "platform": "telegram",
-    "when": "2026-12-24T12:00:00+03:00",
-    "caption": "texts/w51/15-tg.txt",
-    "media": [
-      "media/w51/15-0.jpg",
-      "media/w51/15-1.jpg",
-      "media/w51/15-2.jpg",
-      "media/w51/15-3.jpg",
-      "media/w51/15-4.jpg"
-    ]
-  },
-  {
-    "id": "2026-12-25-1200-tg-pajetki",
-    "platform": "telegram",
-    "when": "2026-12-25T12:00:00+03:00",
-    "caption": "texts/w52/tg-pajetki.txt",
-    "media": [
-      "media/w52/pajetki.jpg"
-    ]
+ {
+  "id": "2026-12-18-0036-ig-aziza-gift-ng",
+  "platform": "instagram",
+  "account": "aziza",
+  "type": "carousel",
+  "when": "2026-12-18T00:36:00+03:00",
+  "caption": "texts/gift/aziza-ig.txt",
+  "media": [
+   "media/gift/aziza-gift-0.jpg",
+   "media/gift/aziza-gift-1.jpg",
+   "media/gift/aziza-gift-2.jpg",
+   "media/gift/aziza-gift-3.jpg",
+   "media/gift/aziza-gift-4.jpg",
+   "media/gift/aziza-gift-5.jpg"
+  ]
+ },
+ {
+  "id": "2026-12-18-1200-ig-tvoya-gift-ng",
+  "platform": "instagram",
+  "account": "tvoya",
+  "type": "carousel",
+  "when": "2026-12-18T12:00:00+03:00",
+  "caption": "texts/gift/julia-ig.txt",
+  "media": [
+   "media/gift/julia-gift-0.jpg",
+   "media/gift/julia-gift-1.jpg",
+   "media/gift/julia-gift-2.jpg",
+   "media/gift/julia-gift-3.jpg",
+   "media/gift/julia-gift-4.jpg",
+   "media/gift/julia-gift-5.jpg"
+  ],
+  "music": "«С любимыми не расставайтесь» — Ёлка, Илья Лагутенко"
+ },
+ {
+  "id": "2026-12-18-1500-ig-tvoya-baza-klassik",
+  "when": "2026-12-18T15:00:00+03:00",
+  "platform": "instagram",
+  "account": "tvoya",
+  "type": "carousel",
+  "media": [
+   "media/w51/06-0.jpg",
+   "media/w51/06-1.jpg",
+   "media/w51/06-2.jpg",
+   "media/w51/06-3.jpg",
+   "media/w51/06-4.jpg"
+  ],
+  "caption": "texts/w51/06-ig.txt",
+  "music": "«Щелкунчик», па-де-де — London Symphony Orchestra"
+ },
+ {
+  "id": "2026-12-18-1930-ig-tvoya-baza-romantik",
+  "when": "2026-12-18T19:30:00+03:00",
+  "platform": "instagram",
+  "account": "tvoya",
+  "type": "carousel",
+  "media": [
+   "media/w51/07-0.jpg",
+   "media/w51/07-1.jpg",
+   "media/w51/07-2.jpg",
+   "media/w51/07-3.jpg",
+   "media/w51/07-4.jpg"
+  ],
+  "caption": "texts/w51/07-ig.txt",
+  "music": "Deck The Halls (Jazz) — Global Genius"
+ },
+ {
+  "id": "2026-12-18-2000-tg-baza-klassik",
+  "when": "2026-12-18T20:00:00+03:00",
+  "platform": "telegram",
+  "media": [
+   "media/w51/06-0.jpg",
+   "media/w51/06-1.jpg",
+   "media/w51/06-2.jpg",
+   "media/w51/06-3.jpg",
+   "media/w51/06-4.jpg"
+  ],
+  "caption": "texts/w51/06-tg.txt"
+ },
+ {
+  "id": "2026-12-19-1100-tg-start",
+  "platform": "telegram",
+  "when": "2026-12-19T11:00:00+03:00",
+  "caption": "texts/w52/tg-start.txt",
+  "media": []
+ },
+ {
+  "id": "2026-12-19-1200-ig-tvoya-baza-dramatik",
+  "when": "2026-12-19T12:00:00+03:00",
+  "platform": "instagram",
+  "account": "tvoya",
+  "type": "carousel",
+  "media": [
+   "media/w51/09-0.jpg",
+   "media/w51/09-1.jpg",
+   "media/w51/09-2.jpg",
+   "media/w51/09-3.jpg",
+   "media/w51/09-4.jpg"
+  ],
+  "caption": "texts/w51/09-ig.txt"
+ },
+ {
+  "id": "2026-12-19-1930-ig-tvoya-baza-estestv",
+  "when": "2026-12-19T19:30:00+03:00",
+  "platform": "instagram",
+  "account": "tvoya",
+  "type": "carousel",
+  "media": [
+   "media/w51/11-0.jpg",
+   "media/w51/11-1.jpg",
+   "media/w51/11-2.jpg",
+   "media/w51/11-3.jpg",
+   "media/w51/11-4.jpg"
+  ],
+  "caption": "texts/w51/11-ig.txt"
+ },
+ {
+  "id": "2026-12-19-2000-tg-baza-dramatik",
+  "when": "2026-12-19T20:00:00+03:00",
+  "platform": "telegram",
+  "media": [
+   "media/w51/09-0.jpg",
+   "media/w51/09-1.jpg",
+   "media/w51/09-2.jpg",
+   "media/w51/09-3.jpg",
+   "media/w51/09-4.jpg"
+  ],
+  "caption": "texts/w51/09-tg.txt"
+ },
+ {
+  "id": "2026-12-19-2100-ig-aziza-reel-baza",
+  "platform": "instagram",
+  "account": "aziza",
+  "type": "reel",
+  "when": "2026-12-19T21:00:00+03:00",
+  "caption": "texts/w52/reel-baza-aziza-ig.txt",
+  "media": [
+   "media/w52/reel-baza-aziza.mp4"
+  ],
+  "audio_id": "539227983886528",
+  "audio_volume": 100,
+  "video_volume": 0,
+  "music": "«Метелица» — Валерия"
+ },
+ {
+  "id": "2026-12-20-1200-ig-tvoya-baza-gamin",
+  "when": "2026-12-20T12:00:00+03:00",
+  "platform": "instagram",
+  "account": "tvoya",
+  "type": "carousel",
+  "media": [
+   "media/w51/13-0.jpg",
+   "media/w51/13-1.jpg",
+   "media/w51/13-2.jpg",
+   "media/w51/13-3.jpg",
+   "media/w51/13-4.jpg"
+  ],
+  "caption": "texts/w51/13-ig.txt"
+ },
+ {
+  "id": "2026-12-20-1200-tg-baza-romantik",
+  "platform": "telegram",
+  "when": "2026-12-20T12:00:00+03:00",
+  "caption": "texts/w51/07-tg.txt",
+  "media": [
+   "media/w51/07-0.jpg",
+   "media/w51/07-1.jpg",
+   "media/w51/07-2.jpg",
+   "media/w51/07-3.jpg",
+   "media/w51/07-4.jpg"
+  ]
+ },
+ {
+  "id": "2026-12-20-1930-ig-tvoya-baza-effekt",
+  "when": "2026-12-20T19:30:00+03:00",
+  "platform": "instagram",
+  "account": "tvoya",
+  "type": "carousel",
+  "media": [
+   "media/w51/15-0.jpg",
+   "media/w51/15-1.jpg",
+   "media/w51/15-2.jpg",
+   "media/w51/15-3.jpg",
+   "media/w51/15-4.jpg"
+  ],
+  "caption": "texts/w51/15-ig.txt"
+ },
+ {
+  "id": "2026-12-20-2000-tg-baza-gamin",
+  "when": "2026-12-20T20:00:00+03:00",
+  "platform": "telegram",
+  "media": [
+   "media/w51/13-0.jpg",
+   "media/w51/13-1.jpg",
+   "media/w51/13-2.jpg",
+   "media/w51/13-3.jpg",
+   "media/w51/13-4.jpg"
+  ],
+  "caption": "texts/w51/13-tg.txt"
+ },
+ {
+  "id": "2026-12-20-2100-ig-aziza-reel-trio",
+  "platform": "instagram",
+  "account": "aziza",
+  "type": "reel",
+  "when": "2026-12-20T21:00:00+03:00",
+  "caption": "texts/w52/reel-trio-aziza-ig.txt",
+  "media": [
+   "media/w52/reel-trio-aziza.mp4"
+  ],
+  "audio_id": "1583825469924235",
+  "audio_volume": 100,
+  "video_volume": 0,
+  "music": "Masterpiece — LAVLO"
+ },
+ {
+  "id": "2026-12-21-1200-ig-tvoya-reel-baza",
+  "platform": "instagram",
+  "account": "tvoya",
+  "type": "reel",
+  "when": "2026-12-21T12:00:00+03:00",
+  "caption": "texts/w52/reel-baza-julia-ig.txt",
+  "media": [
+   "media/w52/reel-baza-julia.mp4"
+  ],
+  "audio_id": "4222440554715903",
+  "audio_volume": 100,
+  "video_volume": 0,
+  "music": "Christmas Cheer — Mandy Madison"
+ },
+ {
+  "id": "2026-12-21-1205-tg-pravilo-cvet",
+  "platform": "telegram",
+  "when": "2026-12-21T12:05:00+03:00",
+  "caption": "texts/w52/tg-pravilo-cvet.txt",
+  "media": []
+ },
+ {
+  "id": "2026-12-21-1930-ig-tvoya-baza-ekspress",
+  "when": "2026-12-21T19:30:00+03:00",
+  "platform": "instagram",
+  "account": "tvoya",
+  "type": "carousel",
+  "media": [
+   "media/w51/17-0.jpg",
+   "media/w51/17-1.jpg",
+   "media/w51/17-2.jpg",
+   "media/w51/17-3.jpg",
+   "media/w51/17-4.jpg"
+  ],
+  "caption": "texts/w51/17-ig.txt"
+ },
+ {
+  "id": "2026-12-21-2000-tg-baza-ekspress",
+  "when": "2026-12-21T20:00:00+03:00",
+  "platform": "telegram",
+  "media": [
+   "media/w51/17-0.jpg",
+   "media/w51/17-1.jpg",
+   "media/w51/17-2.jpg",
+   "media/w51/17-3.jpg",
+   "media/w51/17-4.jpg"
+  ],
+  "caption": "texts/w51/17-tg.txt"
+ },
+ {
+  "id": "2026-12-21-2100-ig-aziza-reel-warm-cold",
+  "platform": "instagram",
+  "account": "aziza",
+  "type": "reel",
+  "when": "2026-12-21T21:00:00+03:00",
+  "caption": "texts/w52/reel-warm-cold-aziza-honest-ig.txt",
+  "media": [
+   "media/w52/reel-warm-cold-aziza-honest.mp4"
+  ],
+  "audio_id": "423124700418880",
+  "audio_volume": 100,
+  "video_volume": 0,
+  "music": "Good Vibes — Giulio Cercato"
+ },
+ {
+  "id": "2026-12-22-1200-tg-baza-estestv",
+  "platform": "telegram",
+  "when": "2026-12-22T12:00:00+03:00",
+  "caption": "texts/w51/11-tg.txt",
+  "media": [
+   "media/w51/11-0.jpg",
+   "media/w51/11-1.jpg",
+   "media/w51/11-2.jpg",
+   "media/w51/11-3.jpg",
+   "media/w51/11-4.jpg"
+  ]
+ },
+ {
+  "id": "2026-12-22-1200-ig-tvoya-reel-trio",
+  "platform": "instagram",
+  "account": "tvoya",
+  "type": "reel",
+  "when": "2026-12-22T12:00:00+03:00",
+  "caption": "texts/w52/reel-trio-julia-ig.txt",
+  "media": [
+   "media/w52/reel-trio-julia.mp4"
+  ],
+  "audio_id": "523966117385305",
+  "audio_volume": 100,
+  "video_volume": 0,
+  "music": "Big Leagues (Instrumental) — Mike Floss"
+ },
+ {
+  "id": "2026-12-22-1930-ig-tvoya-klassik-ili-estestv",
+  "when": "2026-12-22T19:30:00+03:00",
+  "platform": "instagram",
+  "account": "tvoya",
+  "type": "carousel",
+  "media": [
+   "media/w51/12-0.jpg",
+   "media/w51/12-1.jpg",
+   "media/w51/12-2.jpg",
+   "media/w51/12-3.jpg",
+   "media/w51/12-4.jpg",
+   "media/w51/12-5.jpg",
+   "media/w51/12-6.jpg"
+  ],
+  "caption": "texts/w51/12-ig.txt"
+ },
+ {
+  "id": "2026-12-22-2000-tg-klassik-ili-estestv",
+  "when": "2026-12-22T20:00:00+03:00",
+  "platform": "telegram",
+  "media": [
+   "media/w51/12-0.jpg",
+   "media/w51/12-1.jpg",
+   "media/w51/12-2.jpg",
+   "media/w51/12-3.jpg",
+   "media/w51/12-4.jpg",
+   "media/w51/12-5.jpg",
+   "media/w51/12-6.jpg"
+  ],
+  "caption": "texts/w51/12-tg.txt"
+ },
+ {
+  "id": "2026-12-23-1200-tg-ugadaika",
+  "platform": "telegram",
+  "when": "2026-12-23T12:00:00+03:00",
+  "caption": "texts/w52/tg-ugadaika.txt",
+  "media": [
+   "media/w52/ugadaika.jpg"
+  ],
+  "poll": {
+   "question": "Какой это психотип?",
+   "options": [
+    "Драматический",
+    "Эффектный",
+    "Экспрессивный",
+    "Романтический"
+   ],
+   "correct": 2,
+   "explanation": "Экспрессивный: бархат с вышивкой и зеркальцами, народный принт, бахрома из пайеток — образ рассказывает историю."
   }
+ },
+ {
+  "id": "2026-12-23-1930-ig-tvoya-zoloto-serebro",
+  "when": "2026-12-23T19:30:00+03:00",
+  "platform": "instagram",
+  "account": "tvoya",
+  "type": "carousel",
+  "media": [
+   "media/w51/18-0.jpg",
+   "media/w51/18-1.jpg",
+   "media/w51/18-2.jpg",
+   "media/w51/18-3.jpg",
+   "media/w51/18-4.jpg",
+   "media/w51/18-5.jpg"
+  ],
+  "caption": "texts/w51/18-ig.txt"
+ },
+ {
+  "id": "2026-12-23-2000-tg-zoloto-serebro",
+  "when": "2026-12-23T20:00:00+03:00",
+  "platform": "telegram",
+  "media": [
+   "media/w51/18-0.jpg",
+   "media/w51/18-1.jpg",
+   "media/w51/18-2.jpg",
+   "media/w51/18-3.jpg",
+   "media/w51/18-4.jpg",
+   "media/w51/18-5.jpg"
+  ],
+  "caption": "texts/w51/18-tg.txt"
+ },
+ {
+  "id": "2026-12-24-1200-tg-baza-effekt",
+  "platform": "telegram",
+  "when": "2026-12-24T12:00:00+03:00",
+  "caption": "texts/w51/15-tg.txt",
+  "media": [
+   "media/w51/15-0.jpg",
+   "media/w51/15-1.jpg",
+   "media/w51/15-2.jpg",
+   "media/w51/15-3.jpg",
+   "media/w51/15-4.jpg"
+  ]
+ },
+ {
+  "id": "2026-12-25-1200-tg-pajetki",
+  "platform": "telegram",
+  "when": "2026-12-25T12:00:00+03:00",
+  "caption": "texts/w52/tg-pajetki.txt",
+  "media": [
+   "media/w52/pajetki.jpg"
+  ]
+ }
 ]
