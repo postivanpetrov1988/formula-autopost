@@ -236,6 +236,21 @@
   "media": []
  },
  {
+  "id": "2026-12-21-1500-ig-aziza-reel-warm-cold",
+  "platform": "instagram",
+  "account": "aziza",
+  "type": "reel",
+  "when": "2026-12-21T15:00:00+03:00",
+  "caption": "texts/w52/reel-warm-cold-aziza-honest-ig.txt",
+  "media": [
+   "media/w52/reel-warm-cold-aziza-honest.mp4"
+  ],
+  "audio_id": "423124700418880",
+  "audio_volume": 100,
+  "video_volume": 0,
+  "music": "Good Vibes — Giulio Cercato"
+ },
+ {
   "id": "2026-12-21-1930-ig-tvoya-baza-ekspress",
   "when": "2026-12-21T19:30:00+03:00",
   "platform": "instagram",
@@ -264,19 +279,19 @@
   "caption": "texts/w51/17-tg.txt"
  },
  {
-  "id": "2026-12-21-2100-ig-aziza-reel-warm-cold",
+  "id": "2026-12-21-2100-ig-aziza-reel-bright-muted",
   "platform": "instagram",
   "account": "aziza",
   "type": "reel",
   "when": "2026-12-21T21:00:00+03:00",
-  "caption": "texts/w52/reel-warm-cold-aziza-honest-ig.txt",
+  "caption": "texts/w52/reel-bright-muted-aziza-ig.txt",
   "media": [
-   "media/w52/reel-warm-cold-aziza-honest.mp4"
+   "media/w52/reel-bright-muted-aziza.mp4"
   ],
-  "audio_id": "423124700418880",
+  "audio_id": "539227983886528",
   "audio_volume": 100,
   "video_volume": 0,
-  "music": "Good Vibes — Giulio Cercato"
+  "music": "«Метелица» — Валерия"
  },
  {
   "id": "2026-12-22-1200-tg-baza-estestv",
@@ -409,20 +424,5 @@
   "media": [
    "media/w52/pajetki.jpg"
   ]
- },
- {
-  "id": "2026-12-28-2100-ig-aziza-reel-bright-muted",
-  "platform": "instagram",
-  "account": "aziza",
-  "type": "reel",
-  "when": "2026-12-28T21:00:00+03:00",
-  "caption": "texts/w52/reel-bright-muted-aziza-ig.txt",
-  "media": [
-   "media/w52/reel-bright-muted-aziza.mp4"
-  ],
-  "audio_id": "539227983886528",
-  "audio_volume": 100,
-  "video_volume": 0,
-  "music": "«Метелица» — Валерия"
  }
 ]
