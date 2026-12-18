@@ -660,6 +660,35 @@ def notify_music(post, res):
         log(f"  напоминание не отправлено — {e}")
 
 
+def probe_reels():
+    """Проверка рилс с музыкой без публикации: создаём контейнер REELS с audio_configuration
+    для ближайшего рилс каждого аккаунта и ждём обработки. Контейнер не публикуется и сам удаляется."""
+    now = datetime.now(timezone.utc)
+    done = set()
+    for p in sorted(load(SCHEDULE, []), key=lambda x: x["when"]):
+        if p.get("platform") != "instagram" or p.get("type") != "reel" or not p.get("audio_id"):
+            continue
+        acc = p.get("account")
+        if acc in done or p["id"] in load(POSTED, {}):
+            continue
+        if parse_when(p["when"]) < now:
+            continue
+        token = IG_TOKENS.get(acc)
+        if not token:
+            continue
+        done.add(acc)
+        try:
+            uid, _ = ig_user(token, acc)
+            conf = json.dumps({"audio_id": str(p["audio_id"]), "audio_volume": int(p.get("audio_volume", 100)),
+                               "video_volume": int(p.get("video_volume", 30))})
+            js = ig_call("POST", f"{uid}/media", token, media_type="REELS", video_url=url_of(p["media"][0]),
+                         caption="проверка", share_to_feed="true", is_ai_generated="true", audio_configuration=conf)
+            ig_wait(js["id"], token, timeout=300)
+            log(f"Рилс с музыкой ({acc}, {p['id']}): контейнер готов — публикация пройдёт (не опубликован)")
+        except Exception as e:
+            log(f"Рилс с музыкой ({acc}, {p['id']}): ОШИБКА — {e}")
+
+
 AUDIO_QUERIES = os.path.join(ROOT, "audio_queries.json")
 
 
@@ -707,7 +736,7 @@ if __name__ == "__main__":
         sys.exit(0 if process_comments(dry=True) else 1)
     if "--probe" in sys.argv:
         res = probe()
-        audio_probe()
+        probe_reels()
         sys.exit(0 if res else 1)
     if "--check" in sys.argv:
         notify_register()
