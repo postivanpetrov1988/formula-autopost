@@ -409,5 +409,20 @@
   "media": [
    "media/w52/pajetki.jpg"
   ]
+ },
+ {
+  "id": "2026-12-28-2100-ig-aziza-reel-bright-muted",
+  "platform": "instagram",
+  "account": "aziza",
+  "type": "reel",
+  "when": "2026-12-28T21:00:00+03:00",
+  "caption": "texts/w52/reel-bright-muted-aziza-ig.txt",
+  "media": [
+   "media/w52/reel-bright-muted-aziza.mp4"
+  ],
+  "audio_id": "539227983886528",
+  "audio_volume": 100,
+  "video_volume": 0,
+  "music": "«Метелица» — Валерия"
  }
 ]
