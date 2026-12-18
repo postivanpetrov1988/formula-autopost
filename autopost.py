@@ -518,8 +518,13 @@ def run(dry=False):
             if p["platform"] == "instagram" and p.get("type") in ("carousel", "image"):
                 notify_music(p, res)
         except Exception as e:
-            failures += 1
-            log(f"  ОШИБКА: {e}")
+            if "5258005" in str(e):
+                # Meta целиком заблокировала доступ приложения: ждём снятия блокировки,
+                # пост остаётся в очереди, запуск не считаем ошибкой (без писем каждые 15 минут).
+                log(f"  Meta временно блокирует доступ приложения (5258005) — пост ждёт: {e}")
+            else:
+                failures += 1
+                log(f"  ОШИБКА: {e}")
         save(POSTED, posted)
     if not dry:
         save(POSTED, posted)
