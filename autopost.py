@@ -124,7 +124,9 @@ def ig_call(method, path, token, **params):
         raise IGError(f"{r.status_code} {r.text[:300]}")
     if r.status_code >= 400 or "error" in js:
         err = js.get("error", {})
-        raise IGError(f"{r.status_code} {err.get('message', js)}")
+        extra = ", ".join(f"{k}={err[k]}" for k in ("type", "code", "error_subcode", "error_user_title", "error_user_msg", "is_transient")
+                          if k in err)
+        raise IGError(f"{r.status_code} {err.get('message', js)}" + (f" [{extra}]" if extra else ""))
     return js
 
 
