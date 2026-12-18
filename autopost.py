@@ -241,6 +241,16 @@ def tg_publish(post):
         ids += [m["message_id"] for m in tg("sendMediaGroup", chat_id=TG_CHAT, media=group)]
     if text and not fits:
         ids.append(tg("sendMessage", chat_id=TG_CHAT, text=text)["message_id"])
+    poll = post.get("poll")
+    if poll:
+        # Опрос или викторина (угадайка) сразу после картинки
+        args = {"chat_id": TG_CHAT, "question": poll["question"], "options": poll["options"],
+                "is_anonymous": True}
+        if "correct" in poll:
+            args.update(type="quiz", correct_option_id=int(poll["correct"]))
+            if poll.get("explanation"):
+                args["explanation"] = poll["explanation"][:200]
+        ids.append(tg("sendPoll", **args)["message_id"])
     return {"message_ids": ids}
 
 
