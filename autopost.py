@@ -257,6 +257,13 @@ def tg_publish(post):
             if poll.get("explanation"):
                 args["explanation"] = poll["explanation"][:200]
         ids.append(tg("sendPoll", **args)["message_id"])
+    if post.get("pin") and ids:
+        # Закрепить первое сообщение поста (тихо, без уведомления подписчикам)
+        try:
+            tg("pinChatMessage", chat_id=TG_CHAT, message_id=ids[0], disable_notification=True)
+            log(f"Telegram: пост закреплён (сообщение {ids[0]})")
+        except TGError as e:
+            log(f"Telegram: закрепить не получилось — {e}. Закрепите вручную.")
     return {"message_ids": ids}
 
 
@@ -470,6 +477,8 @@ def check():
                 can = mem.get("status") == "administrator" and mem.get("can_post_messages", False)
                 if can:
                     log("Telegram: бот — администратор канала, публиковать может")
+                    log(f"Telegram: закреплять (право «Изменение сообщений») — {'да' if mem.get('can_edit_messages') else 'НЕТ'}; "
+                        f"удалять чужие сообщения — {'да' if mem.get('can_delete_messages') else 'НЕТ'}")
                 else:
                     ok = False
                     log(f"Telegram: бот НЕ может публиковать (статус {mem.get('status')}) — сделайте его администратором с правом «Публикация сообщений»")
@@ -752,6 +761,21 @@ if __name__ == "__main__":
         res = probe()
         probe_reels()
         sys.exit(0 if res else 1)
+    if "--tg-delete" in sys.argv:
+        # Удалить сообщения канала по номерам (только после «да» Юлии): --tg-delete 12,15
+        raw = sys.argv[sys.argv.index("--tg-delete") + 1] if len(sys.argv) > sys.argv.index("--tg-delete") + 1 else ""
+        nums = [int(x) for x in re.split(r"[ ,;]+", raw.strip()) if x.strip().isdigit()]
+        if not nums:
+            log("Нет номеров сообщений для удаления"); sys.exit(1)
+        bad = 0
+        for n in nums:
+            try:
+                tg("deleteMessage", chat_id=TG_CHAT, message_id=n)
+                log(f"Telegram: сообщение {n} удалено")
+            except TGError as e:
+                bad += 1
+                log(f"Telegram: сообщение {n} НЕ удалено — {e}")
+        sys.exit(1 if bad else 0)
     if "--check" in sys.argv:
         notify_register()
         log("Напоминания о музыке: " + ("получатель есть" if notify_chat() else "получателя пока нет (нужно написать боту /start)"))

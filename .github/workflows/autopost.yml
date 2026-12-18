@@ -10,7 +10,11 @@ on:
         description: "run — публиковать и отвечать, check — проверить ключи, probe — право публикации, comments-dry — найти кодовые слова без ответа"
         default: "check"
         type: choice
-        options: [check, probe, comments-dry, run]
+        options: [check, probe, comments-dry, run, tg-delete]
+      ids:
+        description: "только для tg-delete: номера сообщений канала через запятую"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -41,6 +45,8 @@ jobs:
             python autopost.py --check
           elif [ "${{ github.event.inputs.mode }}" = "probe" ]; then
             python autopost.py --probe
+          elif [ "${{ github.event.inputs.mode }}" = "tg-delete" ]; then
+            python autopost.py --tg-delete "${{ github.event.inputs.ids }}"
           elif [ "${{ github.event.inputs.mode }}" = "comments-dry" ]; then
             DEBUG_COMMENTS=1 python autopost.py --comments-dry
           else

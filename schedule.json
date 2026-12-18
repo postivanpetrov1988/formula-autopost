@@ -82,7 +82,8 @@
   "platform": "telegram",
   "when": "2026-12-19T11:00:00+03:00",
   "caption": "texts/w52/tg-start.txt",
-  "media": []
+  "media": [],
+  "pin": true
  },
  {
   "id": "2026-12-19-1200-ig-tvoya-baza-dramatik",
