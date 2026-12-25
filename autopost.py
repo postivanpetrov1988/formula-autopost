@@ -519,25 +519,6 @@ def run(dry=False):
     failures = 0
     due = sorted((p for p in sched if p["id"] not in posted and parse_when(p["when"]) <= now),
                  key=lambda p: parse_when(p["when"]))
-    # Однократная сверка названия для Reels Азизы. Только метаданные каталога.
-    if not dry and not due and now < datetime.fromisoformat("2026-12-25T20:00:00+00:00") and any(
-        p["id"] == "2026-12-26-1200-ig-aziza-reel-light-dark" and not p.get("audio_id")
-        and p["id"] not in posted for p in sched
-    ):
-        try:
-            key = IG_TOKENS["aziza"]
-            uid, _ = ig_user(key, "aziza")
-            for query in ("Margaret (feat. Bleachers)", "Bleachers", "Margaret Lana Del Rey", "Margaret", "Lana Del Rey", ""):
-                data = ig_call("GET", "ig_audio", key, user_id=uid, audio_type="music", **({"search_query": query} if query else {}))
-                rows = data.get("audio") or data.get("data") or []
-                log("Aziza catalog:", query, len(rows))
-                for row in rows:
-                    title = str(row.get("title", ""))
-                    artist = str(row.get("display_artist") or row.get("ig_username", ""))
-                    if row.get("audio_id") and (title or artist):
-                        log("Aziza match:", str(row.get("audio_id", ""))[:30], title[:90], artist[:90], row.get("duration_in_ms"))
-        except Exception as exc:
-            log("Aziza catalog unavailable", type(exc).__name__)
     if not due:
         log("Публиковать пока нечего.")
     for p in due:
