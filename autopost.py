@@ -527,14 +527,14 @@ def run(dry=False):
         try:
             key = IG_TOKENS["aziza"]
             uid, _ = ig_user(key, "aziza")
-            for query in ("Margaret", "Lana Del Rey", "Margaret feat. Bleachers"):
-                data = ig_call("GET", "ig_audio", key, user_id=uid, audio_type="music", search_query=query)
+            for query in ("Margaret (feat. Bleachers)", "Bleachers", "Margaret Lana Del Rey", "Margaret", "Lana Del Rey", ""):
+                data = ig_call("GET", "ig_audio", key, user_id=uid, audio_type="music", **({"search_query": query} if query else {}))
                 rows = data.get("audio") or data.get("data") or []
                 log("Aziza catalog:", query, len(rows))
                 for row in rows:
                     title = str(row.get("title", ""))
                     artist = str(row.get("display_artist") or row.get("ig_username", ""))
-                    if "margaret" in title.lower() or "lana del rey" in artist.lower():
+                    if row.get("audio_id") and (title or artist):
                         log("Aziza match:", str(row.get("audio_id", ""))[:30], title[:90], artist[:90], row.get("duration_in_ms"))
         except Exception as exc:
             log("Aziza catalog unavailable", type(exc).__name__)
