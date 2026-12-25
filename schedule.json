@@ -453,5 +453,21 @@
   "audio_volume": 100,
   "video_volume": 0,
   "music": "Turn the Lights Off — KATO, Jon"
+ },
+ {
+  "id": "2026-12-26-2100-ig-aziza-reel-bow",
+  "platform": "instagram",
+  "account": "aziza",
+  "type": "reel",
+  "when": "2026-12-26T21:00:00+03:00",
+  "caption": "texts/w52/reel-bow-aziza-ig.txt",
+  "media": [
+   "media/w52/reel-bow-aziza.mp4"
+  ],
+  "ai": true,
+  "audio_id": "1404933784396103",
+  "audio_volume": 100,
+  "video_volume": 0,
+  "music": "Серые глаза (2008 Version) — Ирина Салтыкова"
  }
 ]
