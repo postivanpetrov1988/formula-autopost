@@ -425,5 +425,17 @@
   "media": [
    "media/w52/pajetki.jpg"
   ]
+ },
+ {
+  "id": "2026-12-26-1200-ig-aziza-reel-light-dark",
+  "platform": "instagram",
+  "account": "aziza",
+  "type": "reel",
+  "when": "2026-12-26T12:00:00+03:00",
+  "caption": "texts/w52/reel-light-dark-aziza-ig.txt",
+  "media": [
+   "media/w52/reel-light-dark-aziza.mp4"
+  ],
+  "ai": true
  }
 ]
