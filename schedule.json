@@ -437,5 +437,21 @@
    "media/w52/reel-light-dark-aziza.mp4"
   ],
   "ai": true
+ },
+ {
+  "id": "2026-12-26-1630-ig-aziza-reel-jeans-7",
+  "platform": "instagram",
+  "account": "aziza",
+  "type": "reel",
+  "when": "2026-12-26T16:30:00+03:00",
+  "caption": "texts/w52/reel-jeans-7-aziza-ig.txt",
+  "media": [
+   "media/w52/reel-jeans-7-aziza.mp4"
+  ],
+  "ai": true,
+  "audio_id": "2216896972170618",
+  "audio_volume": 100,
+  "video_volume": 0,
+  "music": "Turn the Lights Off — KATO, Jon"
  }
 ]
